@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Solar Profesional</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-green: #28a745;
+            --secondary-green: #20c997;
+            --dark-green: #1e7e34;
+            --light-green: #d4edda;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e8, #b8e6b8);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #2c3e50;
+        }
+        
+        .solar-header {
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .step-card {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+        }
+        
+        .step-header {
+            background: linear-gradient(135deg, var(--secondary-green), var(--primary-green));
+            color: white;
+            padding: 1.5rem;
+            margin: -1.25rem -1.25rem 1.5rem -1.25rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-green);
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        
+        .btn-solar {
+            background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-solar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+            color: white;
+        }
+        
+        .btn-solar:disabled {
+            background: #6c757d;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .alert-solar {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: none;
+            border-left: 4px solid #ffc107;
+            border-radius: 10px;
+        }
+        
+        .consumption-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .month-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .month-card:hover {
+            border-color: var(--primary-green);
+            background: var(--light-green);
+        }
+        
+        .video-container {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .results-card {
+            background: linear-gradient(135deg, var(--light-green), #f8f9fa);
+            border: none;
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 1rem 0;
+        }
+        
+        .result-item {
+            background: white;
+            border: none;
+            border-left: 4px solid var(--primary-green);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .progress-container {
+            background: white;
+            border-radius: 50px;
+            padding: 0.5rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .progress {
+            height: 12px;
+            border-radius: 50px;
+            background: #e9ecef;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+            border-radius: 50px;
+        }
+        
+        .chart-card {
+            background: white;
+            border: none;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+        
+        .icon-large {
+            font-size: 2rem;
+            color: var(--primary-green);
+            margin-bottom: 1rem;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+        }
+        
+        .step-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 0.5rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .step-dot.active {
+            background: var(--primary-green);
+            color: white;
+        }
+        
+        .step-dot.completed {
+            background: var(--dark-green);
+            color: white;
+        }
+        
+        .step-line {
+            height: 2px;
+            width: 60px;
+            background: #dee2e6;
+            transition: all 0.3s ease;
+        }
+        
+        .step-line.completed {
+            background: var(--primary-green);
+        }
+        
+        @media (max-width: 768px) {
+            .consumption-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            .step-indicator {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="container">
+            <!-- Header -->
+            <div class="solar-header text-center">
+                <h1 class="display-4 fw-bold mb-3">
+                    <i class="fas fa-sun me-3"></i>
+                    Calculadora de Sistema Fotovoltaico
+                </h1>
+                <p class="lead">Dimensiona tu sistema solar de manera profesional</p>
+            </div>
+
+            <!-- Step Indicator -->
+            <div class="step-indicator" id="stepIndicator">
+                <div class="step-dot active" id="dot1">1</div>
+                <div class="step-line" id="line1"></div>
+                <div class="step-dot" id="dot2">2</div>
+                <div class="step-line" id="line2"></div>
+                <div class="step-dot" id="dot3">3</div>
+                <div class="step-line" id="line3"></div>
+                <div class="step-dot" id="dot4">4</div>
+                <div class="step-line" id="line4"></div>
+                <div class="step-dot" id="dot5">5</div>
+            </div>
+
+            <!-- Warning Alert -->
+            <div class="alert alert-solar" role="alert" id="warningAlert">
+                <div class="d-flex">
+                    <div class="me-3">
+                        <i class="fas fa-exclamation-triangle icon-large"></i>
+                    </div>
+                    <div>
+                        <h5 class="alert-heading">⚠️ Advertencia Importante</h5>
+                        <p class="mb-0">Esta es solo una aproximación inicial. Para la instalación real se recomienda consultar con un experto en energía solar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 1: Billing Type -->
+            <div class="card step-card" id="step1">
+                <div class="card-body">
+                    <div class="step-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-file-invoice me-2"></i>
+                            Paso 1: Tipo de recibo
+                        </h3>
+                    </div>
+                    <div class="row justify-content-center">
+                        <div class="col-md-6">
+                            <label for="billingType" class="form-label fw-bold">¿Tu recibo es mensual o bimestral?</label>
+                            <select class="form-select" id="billingType" onchange="validateBillingType()">
+                                <option value="">Selecciona una opción</option>
+                                <option value="monthly">📅 Mensual</option>
+                                <option value="bimonthly">📊 Bimestral</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button class="btn btn-secondary" onclick="nextStep(1)" id="step1Button" disabled>
+                            Continuar <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Video -->
+            <div class="card step-card d-none" id="step2">
+                <div class="card-body">
+                    <div class="step-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-play-circle me-2"></i>
+                            Video explicativo
+                        </h3>
+                    </div>
+                    <div class="video-container">
+                        <div class="ratio ratio-16x9">
+                            <iframe id="videoFrame" allow="autoplay" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button class="btn btn-solar" onclick="nextStep(2)">
+                            Continuar <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Consumption -->
+            <div class="card step-card d-none" id="step3">
+                <div class="card-body">
+                    <div class="step-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-bolt me-2"></i>
+                            Paso 2: Consumo energético
+                        </h3>
+                    </div>
+                    <p class="text-center mb-4">Ingresa tu consumo en kWh de cada período:</p>
+                    <div class="consumption-grid" id="consumptionInputs"></div>
+                    <div class="text-center mt-4">
+                        <button class="btn btn-solar" onclick="calculateConsumption()">
+                            <i class="fas fa-calculator me-2"></i>
+                            Calcular Consumo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Location -->
+            <div class="card step-card d-none" id="step4">
+                <div class="card-body">
+                    <div class="step-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-map-marker-alt me-2"></i>
+                            Paso 3: Ubicación
+                        </h3>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="country" class="form-label fw-bold">País:</label>
+                            <select class="form-select" id="country" onchange="updateStates()">
+                                <option value="">🌍 Selecciona tu país</option>
+                                <option value="mx">🇲🇽 México</option>
+                                <option value="us">🇺🇸 Estados Unidos</option>
+                                <option value="es">🇪🇸 España</option>
+                                <option value="co">🇨🇴 Colombia</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="state" class="form-label fw-bold">Estado/Provincia:</label>
+                            <select class="form-select" id="state" onchange="updateCities()" disabled>
+                                <option value="">Primero selecciona un país</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="city" class="form-label fw-bold">Ciudad:</label>
+                            <select class="form-select" id="city" disabled>
+                                <option value="">Primero selecciona un estado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button class="btn btn-solar" onclick="getLocationData()" id="locationBtn" disabled>
+                            <i class="fas fa-search me-2"></i>
+                            Obtener datos solares
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 5: System Configuration -->
+            <div class="card step-card d-none" id="step5">
+                <div class="card-body">
+                    <div class="step-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-cog me-2"></i>
+                            Paso 4: Configuración del sistema
+                        </h3>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="coverage" class="form-label fw-bold">
+                                <i class="fas fa-percentage me-2"></i>
+                                Porcentaje de cobertura:
+                            </label>
+                            <select class="form-select" id="coverage">
+                                <option value="0.7">70% - Básico</option>
+                                <option value="0.8">80% - Recomendado</option>
+                                <option value="0.9">90% - Óptimo</option>
+                                <option value="1.0">100% - Máximo</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="panelPower" class="form-label fw-bold">
+                                <i class="fas fa-solar-panel me-2"></i>
+                                Potencia de paneles:
+                            </label>
+                            <select class="form-select" id="panelPower">
+                                <option value="500">500W - Estándar</option>
+                                <option value="550">550W - Mejorado</option>
+                                <option value="600">600W - Premium</option>
+                                <option value="800">800W - Máximo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button class="btn btn-solar" onclick="calculateSystem()">
+                            <i class="fas fa-calculator me-2"></i>
+                            Calcular Sistema Completo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="card step-card d-none" id="results">
+                <div class="card-body">
+                    <div class="step-header">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Resultados del Sistema Solar
+                        </h3>
+                    </div>
+                    
+                    <div class="results-card" id="systemResults"></div>
+                    
+                    <div class="chart-card">
+                        <h4 class="text-center mb-4">
+                            <i class="fas fa-chart-bar me-2"></i>
+                            Gráfico: Consumo vs Producción Solar Mensual
+                        </h4>
+                        <div id="comparisonChart"></div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button class="btn btn-solar me-3" onclick="generatePDF()">
+                            <i class="fas fa-file-pdf me-2"></i>
+                            Generar PDF
+                        </button>
+                        <button class="btn btn-outline-success" onclick="location.reload()">
+                            <i class="fas fa-redo me-2"></i>
+                            Reiniciar Calculadora
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress">
+                    <div class="progress-bar" role="progressbar" id="progressBar" style="width: 10%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        let billingType = '';
+        let consumptionData = {};
+        let totalConsumption = 0;
+        let dailyAverage = 0;
+        let solarData = {};
+        let systemConfig = {};
+        let currentStep = 1;
+
+        const locations = {
+            mx: { 
+                name: "México", 
+                states: {
+                    cdmx: { name: "Ciudad de México", cities: {cdmx: "Ciudad de México"} },
+                    jalisco: { name: "Jalisco", cities: {guadalajara: "Guadalajara", zapopan: "Zapopan"} },
+                    "nuevo-leon": { name: "Nuevo León", cities: {monterrey: "Monterrey", guadalupe: "Guadalupe"} },
+                    sinaloa: { name: "Sinaloa", cities: {mazatlan: "Mazatlán", culiacan: "Culiacán"} },
+                    yucatan: { name: "Yucatán", cities: {merida: "Mérida", valladolid: "Valladolid"} },
+                    "quintana-roo": { name: "Quintana Roo", cities: {cancun: "Cancún", cozumel: "Cozumel"} }
+                }
+            },
+            us: { 
+                name: "Estados Unidos", 
+                states: {
+                    california: { name: "California", cities: {"los-angeles": "Los Angeles", "san-diego": "San Diego"} },
+                    texas: { name: "Texas", cities: {houston: "Houston", dallas: "Dallas"} },
+                    florida: { name: "Florida", cities: {miami: "Miami", orlando: "Orlando"} }
+                }
+            },
+            es: { 
+                name: "España", 
+                states: {
+                    madrid: { name: "Madrid", cities: {madrid: "Madrid", getafe: "Getafe"} },
+                    cataluna: { name: "Cataluña", cities: {barcelona: "Barcelona"} },
+                    valencia: { name: "Valencia", cities: {valencia: "Valencia", alicante: "Alicante"} }
+                }
+            },
+            co: { 
+                name: "Colombia", 
+                states: {
+                    cundinamarca: { name: "Cundinamarca", cities: {bogota: "Bogotá", soacha: "Soacha"} },
+                    antioquia: { name: "Antioquia", cities: {medellin: "Medellín", bello: "Bello"} },
+                    valle: { name: "Valle del Cauca", cities: {cali: "Cali", palmira: "Palmira"} }
+                }
+            }
+        };
+
+        const hspData = {
+            cdmx: {annual: 5.2, monthly: [4.8,5.4,6.1,6.3,5.8,5.2,5.5,5.3,4.9,4.6,4.8,4.7]},
+            guadalajara: {annual: 5.8, monthly: [5.2,5.9,6.5,6.8,6.2,5.6,5.9,5.7,5.3,5.0,5.2,5.1]},
+            zapopan: {annual: 5.7, monthly: [5.1,5.8,6.4,6.7,6.1,5.5,5.8,5.6,5.2,4.9,5.1,5.0]},
+            monterrey: {annual: 5.5, monthly: [4.9,5.6,6.2,6.5,5.9,5.3,5.6,5.4,5.0,4.7,4.9,4.8]},
+            guadalupe: {annual: 5.4, monthly: [4.8,5.5,6.1,6.4,5.8,5.2,5.5,5.3,4.9,4.6,4.8,4.7]},
+            mazatlan: {annual: 6.3, monthly: [5.8,6.5,7.2,7.5,6.8,6.2,6.5,6.3,5.9,5.6,5.8,5.7]},
+            culiacan: {annual: 6.0, monthly: [5.5,6.2,6.8,7.1,6.5,5.9,6.2,6.0,5.6,5.3,5.5,5.4]},
+            merida: {annual: 6.1, monthly: [5.5,6.2,6.8,7.1,6.5,5.9,6.2,6.0,5.6,5.3,5.5,5.4]},
+            valladolid: {annual: 6.0, monthly: [5.4,6.1,6.7,7.0,6.4,5.8,6.1,5.9,5.5,5.2,5.4,5.3]},
+            cancun: {annual: 5.9, monthly: [5.3,6.0,6.6,6.9,6.3,5.7,6.0,5.8,5.4,5.1,5.3,5.2]},
+            cozumel: {annual: 6.0, monthly: [5.4,6.1,6.7,7.0,6.4,5.8,6.1,5.9,5.5,5.2,5.4,5.3]},
+            "los-angeles": {annual: 6.2, monthly: [4.1,4.8,5.9,7.1,7.8,8.2,8.5,7.9,6.8,5.4,4.3,3.8]},
+            "san-diego": {annual: 6.4, monthly: [4.3,5.0,6.1,7.3,8.0,8.4,8.7,8.1,7.0,5.6,4.5,4.0]},
+            houston: {annual: 5.3, monthly: [4.0,4.7,5.8,6.5,6.8,7.2,7.1,6.8,5.9,5.1,4.2,3.7]},
+            dallas: {annual: 5.7, monthly: [4.4,5.1,6.2,6.9,7.2,7.6,7.5,7.2,6.3,5.5,4.6,4.1]},
+            miami: {annual: 5.7, monthly: [4.9,5.4,6.1,6.8,6.9,6.4,6.7,6.5,5.8,5.2,4.7,4.5]},
+            orlando: {annual: 5.5, monthly: [4.7,5.2,5.9,6.6,6.7,6.2,6.5,6.3,5.6,5.0,4.5,4.3]},
+            madrid: {annual: 5.0, monthly: [2.8,3.9,5.1,6.2,7.1,7.8,8.2,7.4,5.9,4.1,2.9,2.4]},
+            getafe: {annual: 5.0, monthly: [2.8,3.9,5.1,6.2,7.1,7.8,8.2,7.4,5.9,4.1,2.9,2.4]},
+            barcelona: {annual: 4.8, monthly: [2.6,3.7,4.9,6.0,6.9,7.6,8.0,7.2,5.7,3.9,2.7,2.2]},
+            valencia: {annual: 5.3, monthly: [3.1,4.2,5.4,6.5,7.4,8.1,8.5,7.7,6.2,4.4,3.2,2.7]},
+            alicante: {annual: 5.5, monthly: [3.3,4.4,5.6,6.7,7.6,8.3,8.7,7.9,6.4,4.6,3.4,2.9]},
+            bogota: {annual: 4.2, monthly: [3.8,4.1,4.3,4.5,4.2,3.9,4.1,4.0,3.8,3.6,3.8,3.7]},
+            soacha: {annual: 4.1, monthly: [3.7,4.0,4.2,4.4,4.1,3.8,4.0,3.9,3.7,3.5,3.7,3.6]},
+            medellin: {annual: 4.5, monthly: [4.1,4.4,4.6,4.8,4.5,4.2,4.4,4.3,4.1,3.9,4.1,4.0]},
+            bello: {annual: 4.4, monthly: [4.0,4.3,4.5,4.7,4.4,4.1,4.3,4.2,4.0,3.8,4.0,3.9]},
+            cali: {annual: 4.3, monthly: [3.9,4.2,4.4,4.6,4.3,4.0,4.2,4.1,3.9,3.7,3.9,3.8]},
+            palmira: {annual: 4.4, monthly: [4.0,4.3,4.5,4.7,4.4,4.1,4.3,4.2,4.0,3.8,4.0,3.9]}
+        };
+
+        function updateStepIndicator(step) {
+            for (let i = 1; i <= 5; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                const line = document.getElementById(`line${i}`);
+                
+                if (i < step) {
+                    dot.classList.add('completed');
+                    dot.classList.remove('active');
+                    if (line) line.classList.add('completed');
+                } else if (i === step) {
+                    dot.classList.add('active');
+                    dot.classList.remove('completed');
+                } else {
+                    dot.classList.remove('active', 'completed');
+                    if (line) line.classList.remove('completed');
+                }
+            }
+        }
+
+        function nextStep(step) {
+            console.log('nextStep called with step:', step); // Debug
+            
+            if (step === 1) {
+                const billingSelect = document.getElementById('billingType');
+                billingType = billingSelect.value;
+                
+                console.log('Selected billing type:', billingType); // Debug
+                
+                if (!billingType || billingType === "") {
+                    showAlert('Por favor selecciona el tipo de recibo antes de continuar', 'warning');
+                    return;
+                }
+                
+                console.log('Proceeding to step 2'); // Debug
+                hideStep('step1');
+                showStep('step2');
+                document.getElementById('videoFrame').src = 'https://www.youtube.com/embed/I3Erd9r2HE0?start=69&end=79&autoplay=1&mute=1';
+                updateProgress(20);
+                updateStepIndicator(2);
+                currentStep = 2;
+            } else if (step === 2) {
+                hideStep('step2');
+                showStep('step3');
+                generateInputs();
+                updateProgress(40);
+                updateStepIndicator(3);
+                currentStep = 3;
+            }
+        }
+        
+        // Función para validar selección en tiempo real
+        function validateBillingType() {
+            const billingSelect = document.getElementById('billingType');
+            const button = document.getElementById('step1Button');
+            
+            if (billingSelect.value && billingSelect.value !== "") {
+                button.disabled = false;
+                button.classList.remove('btn-secondary');
+                button.classList.add('btn-solar');
+            } else {
+                button.disabled = true;
+                button.classListbutton.classList.remove('btn-solar');
+               button.classList.add('btn-secondary');
+           }
+       }
+
+       function hideStep(stepId) {
+           document.getElementById(stepId).classList.add('d-none');
+       }
+
+       function showStep(stepId) {
+           document.getElementById(stepId).classList.remove('d-none');
+           document.getElementById(stepId).scrollIntoView({ behavior: 'smooth' });
+       }
+
+       function showAlert(message, type = 'info') {
+           const alertDiv = document.createElement('div');
+           alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+           alertDiv.innerHTML = `
+               <i class="fas fa-exclamation-triangle me-2"></i>
+               ${message}
+               <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+           `;
+           
+           // Insertar la alerta al principio del contenedor
+           const container = document.querySelector('.container');
+           const firstElement = container.querySelector('.step-indicator');
+           container.insertBefore(alertDiv, firstElement);
+           
+           // Auto-remover después de 5 segundos
+           setTimeout(() => {
+               if (alertDiv && alertDiv.parentNode) {
+                   alertDiv.remove();
+               }
+           }, 5000);
+       }
+
+       function generateInputs() {
+           const container = document.getElementById('consumptionInputs');
+           container.innerHTML = '';
+           
+           if (billingType === 'monthly') {
+               const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+               months.forEach((month, i) => {
+                   const div = document.createElement('div');
+                   div.className = 'month-card';
+                   div.innerHTML = `
+                       <label class="form-label fw-bold">${month}:</label>
+                       <input type="number" class="form-control" id="m${i}" placeholder="kWh" min="0">
+                   `;
+                   container.appendChild(div);
+               });
+           } else {
+               const periods = ['Ene-Feb','Mar-Abr','May-Jun','Jul-Ago','Sep-Oct','Nov-Dic'];
+               periods.forEach((period, i) => {
+                   const div = document.createElement('div');
+                   div.className = 'month-card';
+                   div.innerHTML = `
+                       <label class="form-label fw-bold">${period}:</label>
+                       <input type="number" class="form-control" id="p${i}" placeholder="kWh" min="0">
+                   `;
+                   container.appendChild(div);
+               });
+           }
+       }
+
+       function calculateConsumption() {
+           let total = 0, hasData = false;
+           
+           if (billingType === 'monthly') {
+               for (let i = 0; i < 12; i++) {
+                   const val = parseFloat(document.getElementById(`m${i}`).value) || 0;
+                   if (val > 0) hasData = true;
+                   consumptionData[i] = val;
+                   total += val;
+               }
+           } else {
+               for (let i = 0; i < 6; i++) {
+                   const val = parseFloat(document.getElementById(`p${i}`).value) || 0;
+                   if (val > 0) hasData = true;
+                   const monthly = val / 2;
+                   consumptionData[i*2] = monthly;
+                   consumptionData[i*2+1] = monthly;
+                   total += val;
+               }
+           }
+           
+           if (!hasData) {
+               showAlert('Por favor ingresa al menos un valor de consumo', 'warning');
+               return;
+           }
+           
+           totalConsumption = total;
+           dailyAverage = total / 365;
+           
+           hideStep('step3');
+           showStep('step4');
+           updateProgress(60);
+           updateStepIndicator(4);
+           currentStep = 4;
+       }
+
+       function updateStates() {
+           const country = document.getElementById('country').value;
+           const stateSelect = document.getElementById('state');
+           const citySelect = document.getElementById('city');
+           
+           stateSelect.innerHTML = '<option value="">Selecciona un estado</option>';
+           citySelect.innerHTML = '<option value="">Primero selecciona un estado</option>';
+           
+           if (country && locations[country]) {
+               stateSelect.disabled = false;
+               Object.keys(locations[country].states).forEach(stateKey => {
+                   const option = document.createElement('option');
+                   option.value = stateKey;
+                   option.textContent = locations[country].states[stateKey].name;
+                   stateSelect.appendChild(option);
+               });
+           } else {
+               stateSelect.disabled = true;
+               citySelect.disabled = true;
+               document.getElementById('locationBtn').disabled = true;
+           }
+       }
+
+       function updateCities() {
+           const country = document.getElementById('country').value;
+           const state = document.getElementById('state').value;
+           const citySelect = document.getElementById('city');
+           
+           citySelect.innerHTML = '<option value="">Selecciona una ciudad</option>';
+           
+           if (country && state && locations[country].states[state]) {
+               citySelect.disabled = false;
+               Object.keys(locations[country].states[state].cities).forEach(cityKey => {
+                   const option = document.createElement('option');
+                   option.value = cityKey;
+                   option.textContent = locations[country].states[state].cities[cityKey];
+                   citySelect.appendChild(option);
+               });
+               document.getElementById('locationBtn').disabled = false;
+           } else {
+               citySelect.disabled = true;
+               document.getElementById('locationBtn').disabled = true;
+           }
+       }
+
+       function getLocationData() {
+           const city = document.getElementById('city').value;
+           if (!city) {
+               showAlert('Por favor selecciona una ciudad', 'warning');
+               return;
+           }
+           
+           solarData = hspData[city] || {annual: 5.0, monthly: [4.5,4.7,5.0,5.2,5.1,4.9,5.0,4.9,4.7,4.6,4.5,4.4]};
+           
+           hideStep('step4');
+           showStep('step5');
+           updateProgress(80);
+           updateStepIndicator(5);
+           currentStep = 5;
+       }
+
+       function calculateSystem() {
+           const coverage = parseFloat(document.getElementById('coverage').value);
+           const panelPower = parseInt(document.getElementById('panelPower').value);
+           
+           // Nuevo cálculo basado en consumo durante horas pico
+           const peakConsumption = (totalConsumption / 360) / solarData.annual;
+           const systemPower = peakConsumption * coverage * 1000; // Convertir a watts
+           
+           let panels = Math.ceil(systemPower / panelPower);
+           if (panels % 2 !== 0) panels++;
+           
+           const totalPower = panels * panelPower;
+           let inverter = totalPower <= 3000 ? 3000 : 
+                         totalPower <= 5000 ? 5000 : 
+                         totalPower <= 10000 ? 10000 : 
+                         Math.ceil(totalPower/5000)*5000;
+           
+           const monthlyProduction = solarData.monthly.map(hsp => (panels * panelPower * hsp * 30) / 1000);
+           
+           systemConfig = {
+               coverage: coverage * 100,
+               panels,
+               panelPower,
+               totalPower,
+               inverter,
+               monthlyProduction: monthlyProduction,
+               peakConsumption: peakConsumption
+           };
+           
+           showResults();
+           createChart();
+           hideStep('step5');
+           showStep('results');
+           updateProgress(100);
+       }
+
+       function showResults() {
+           const totalAnnualProduction = systemConfig.monthlyProduction.reduce((sum, monthly) => sum + monthly, 0);
+           const averageDailyProduction = totalAnnualProduction / 365;
+           const peakConsumptionKW = systemConfig.peakConsumption;
+           
+           document.getElementById('systemResults').innerHTML = `
+               <div class="row">
+                   <div class="col-md-4">
+                       <div class="result-item">
+                           <h5 class="fw-bold text-success">
+                               <i class="fas fa-chart-line me-2"></i>
+                               Análisis de Consumo
+                           </h5>
+                           <p class="mb-1"><strong>Total anual:</strong> ${totalConsumption.toFixed(2)} kWh</p>
+                           <p class="mb-1"><strong>Promedio diario:</strong> ${dailyAverage.toFixed(2)} kWh</p>
+                           <p class="mb-1"><strong>Consumo en horas pico:</strong> ${peakConsumptionKW.toFixed(2)} kW</p>
+                           <p class="mb-0"><strong>HSP promedio:</strong> ${solarData.annual} h/día</p>
+                       </div>
+                   </div>
+                   <div class="col-md-4">
+                       <div class="result-item">
+                           <h5 class="fw-bold text-success">
+                               <i class="fas fa-solar-panel me-2"></i>
+                               Sistema Dimensionado
+                           </h5>
+                           <p class="mb-1"><strong>Cobertura:</strong> ${systemConfig.coverage}%</p>
+                           <p class="mb-1"><strong>Paneles:</strong> ${systemConfig.panels} de ${systemConfig.panelPower}W</p>
+                           <p class="mb-1"><strong>Potencia total:</strong> ${(systemConfig.totalPower/1000).toFixed(2)} kW</p>
+                           <p class="mb-0"><strong>Inversor:</strong> ${(systemConfig.inverter/1000).toFixed(2)} kW</p>
+                       </div>
+                   </div>
+                   <div class="col-md-4">
+                       <div class="result-item">
+                           <h5 class="fw-bold text-success">
+                               <i class="fas fa-bolt me-2"></i>
+                               Producción Estimada
+                           </h5>
+                           <p class="mb-1"><strong>Promedio diario:</strong> ${averageDailyProduction.toFixed(2)} kWh</p>
+                           <p class="mb-1"><strong>Total anual:</strong> ${totalAnnualProduction.toFixed(2)} kWh</p>
+                           <p class="mb-1"><strong>Orientación:</strong> Sur (180°)</p>
+                           <p class="mb-0"><strong>Inclinación:</strong> 20-30°</p>
+                       </div>
+                   </div>
+               </div>
+               
+               <div class="row mt-3">
+                   <div class="col-12">
+                       <div class="result-item bg-light">
+                           <h6 class="fw-bold text-primary">
+                               <i class="fas fa-info-circle me-2"></i>
+                               Metodología de Dimensionamiento
+                           </h6>
+                           <p class="mb-0 small">
+                               <strong>Fórmula aplicada:</strong> Consumo en horas pico = (${totalConsumption.toFixed(0)} kWh ÷ 360 días) ÷ ${solarData.annual} HSP = ${peakConsumptionKW.toFixed(2)} kW<br>
+                               <strong>Sistema dimensionado:</strong> ${peakConsumptionKW.toFixed(2)} kW × ${systemConfig.coverage}% cobertura = ${(peakConsumptionKW * systemConfig.coverage/100).toFixed(2)} kW requeridos
+                           </p>
+                       </div>
+                   </div>
+               </div>
+           `;
+       }
+
+       function createChart() {
+           const container = document.getElementById('comparisonChart');
+           const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+           const consumption = Object.values(consumptionData);
+           const production = systemConfig.monthlyProduction;
+           const maxValue = Math.max(...consumption, ...production) * 1.1;
+           
+           container.innerHTML = `
+               <div class="chart-responsive">
+                   <svg width="100%" height="450" viewBox="0 0 900 450" style="background: white; border-radius: 10px;">
+                       <text x="450" y="25" text-anchor="middle" font-size="18" font-weight="bold" fill="#333">Consumo vs Producción Solar Mensual</text>
+                       
+                       ${months.map((month, i) => {
+                           const x = 80 + (i * 65);
+                           const consumptionHeight = (consumption[i] / maxValue) * 350;
+                           const productionHeight = (production[i] / maxValue) * 350;
+                           
+                           return `
+                               <rect x="${x}" y="${400 - consumptionHeight}" width="28" height="${consumptionHeight}" fill="#dc3545" opacity="0.8" rx="2"/>
+                               <rect x="${x + 30}" y="${400 - productionHeight}" width="28" height="${productionHeight}" fill="#28a745" opacity="0.8" rx="2"/>
+                               <text x="${x + 29}" y="420" text-anchor="middle" font-size="11" fill="#333">${month}</text>
+                               <text x="${x + 14}" y="${400 - consumptionHeight - 5}" text-anchor="middle" font-size="9" fill="#333">${consumption[i].toFixed(0)}</text>
+                               <text x="${x + 44}" y="${400 - productionHeight - 5}" text-anchor="middle" font-size="9" fill="#333">${production[i].toFixed(0)}</text>
+                               <text x="${x + 44}" y="${400 - productionHeight - 15}" text-anchor="middle" font-size="8" fill="#666">${solarData.monthly[i]}h</text>
+                           `;
+                       }).join('')}
+                       
+                       <text x="50" y="225" text-anchor="middle" font-size="14" fill="#333" transform="rotate(-90, 50, 225)">kWh</text>
+                       <text x="450" y="445" text-anchor="middle" font-size="14" fill="#333">Meses</text>
+                       
+                       <rect x="700" y="60" width="20" height="15" fill="#dc3545" opacity="0.8" rx="2"/>
+                       <text x="730" y="72" font-size="14" fill="#333">Consumo</text>
+                       <rect x="700" y="85" width="20" height="15" fill="#28a745" opacity="0.8" rx="2"/>
+                       <text x="730" y="97" font-size="14" fill="#333">Producción</text>
+                   </svg>
+               </div>
+           `;
+       }
+
+       function generatePDF() {
+           if (typeof window.jspdf === 'undefined') {
+               const script = document.createElement('script');
+               script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+               script.onload = function() {
+                   setTimeout(generatePDFContent, 100);
+               };
+               script.onerror = function() {
+                   showAlert('Error al cargar jsPDF. Verifica tu conexión a internet.', 'danger');
+               };
+               document.head.appendChild(script);
+               return;
+           }
+           generatePDFContent();
+       }
+
+       function generatePDFContent() {
+           try {
+               const { jsPDF } = window.jspdf;
+               const pdf = new jsPDF();
+               const totalAnnualProduction = systemConfig.monthlyProduction.reduce((sum, monthly) => sum + monthly, 0);
+               
+               // Título
+               pdf.setFontSize(20);
+               pdf.setTextColor(40, 167, 69);
+               pdf.text('REPORTE SISTEMA FOTOVOLTAICO', 105, 25, { align: 'center' });
+               
+               // Fecha
+               pdf.setFontSize(10);
+               pdf.setTextColor(100, 100, 100);
+               pdf.text(`Fecha: ${new Date().toLocaleDateString('es-ES')}`, 105, 35, { align: 'center' });
+               
+               // Línea separadora
+               pdf.setDrawColor(40, 167, 69);
+               pdf.line(20, 40, 190, 40);
+               
+               // Datos de consumo
+               pdf.setFontSize(14);
+               pdf.setTextColor(51, 51, 51);
+               pdf.text('ANALISIS DE CONSUMO', 20, 55);
+               
+               pdf.setFontSize(10);
+               pdf.text(`Consumo anual total: ${totalConsumption.toFixed(2)} kWh`, 25, 65);
+               pdf.text(`Consumo promedio diario: ${dailyAverage.toFixed(2)} kWh`, 25, 72);
+               pdf.text(`Consumo en horas pico: ${systemConfig.peakConsumption.toFixed(2)} kW`, 25, 79);
+               pdf.text(`HSP promedio anual: ${solarData.annual} horas`, 25, 86);
+               
+               // Metodología de dimensionamiento
+               pdf.setFontSize(14);
+               pdf.text('METODOLOGIA DE DIMENSIONAMIENTO', 20, 105);
+               
+               pdf.setFontSize(9);
+               pdf.text(`Formula aplicada: (${totalConsumption.toFixed(0)} kWh / 360 dias) / ${solarData.annual} HSP = ${systemConfig.peakConsumption.toFixed(2)} kW`, 25, 115);
+               pdf.text(`Sistema dimensionado: ${systemConfig.peakConsumption.toFixed(2)} kW x ${systemConfig.coverage}% cobertura`, 25, 122);
+               pdf.text(`= ${(systemConfig.peakConsumption * systemConfig.coverage/100).toFixed(2)} kW requeridos`, 25, 129);
+               
+               // Sistema recomendado
+               pdf.setFontSize(14);
+               pdf.text('SISTEMA FOTOVOLTAICO DIMENSIONADO', 20, 145);
+               
+               pdf.setFontSize(10);
+               pdf.text(`Cobertura deseada: ${systemConfig.coverage}%`, 25, 155);
+               pdf.text(`Numero de paneles: ${systemConfig.panels} paneles de ${systemConfig.panelPower}W`, 25, 162);
+               pdf.text(`Potencia total del sistema: ${(systemConfig.totalPower/1000).toFixed(2)} kW`, 25, 169);
+               pdf.text(`Inversor recomendado: ${(systemConfig.inverter/1000).toFixed(2)} kW`, 25, 176);
+               
+               // Producción estimada
+               pdf.setFontSize(14);
+               pdf.text('PRODUCCION ESTIMADA', 20, 190);
+               
+               pdf.setFontSize(10);
+               pdf.text(`Produccion anual estimada: ${totalAnnualProduction.toFixed(2)} kWh`, 25, 200);
+               pdf.text(`Produccion promedio diaria: ${(totalAnnualProduction/365).toFixed(2)} kWh`, 25, 207);
+               
+               // Convertir SVG a imagen y agregar al PDF
+               convertSVGToImageAndAddToPDF(pdf, () => {
+                   finalizePDFContent(pdf, totalAnnualProduction);
+               });
+               
+           } catch (error) {
+               console.error('Error al generar PDF:', error);
+               showAlert(`Error al generar PDF: ${error.message}`, 'danger');
+           }
+       }
+
+       function convertSVGToImageAndAddToPDF(pdf, callback) {
+           try {
+               // Obtener el SVG del gráfico
+               const svgElement = document.querySelector('#comparisonChart svg');
+               if (!svgElement) {
+                   console.log('No se encontró el gráfico SVG, continuando sin gráfico...');
+                   callback();
+                   return;
+               }
+               
+               // Crear un canvas temporal para convertir SVG a imagen
+               const canvas = document.createElement('canvas');
+               const ctx = canvas.getContext('2d');
+               const svgData = new XMLSerializer().serializeToString(svgElement);
+               
+               // Configurar el tamaño del canvas
+               canvas.width = 900;
+               canvas.height = 450;
+               
+               // Crear una imagen del SVG
+               const img = new Image();
+               const svgBlob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+               const url = URL.createObjectURL(svgBlob);
+               
+               img.onload = function() {
+                   // Dibujar la imagen en el canvas
+                   ctx.fillStyle = 'white';
+                   ctx.fillRect(0, 0, canvas.width, canvas.height);
+                   ctx.drawImage(img, 0, 0);
+                   
+                   // Convertir canvas a imagen base64
+                   const imgData = canvas.toDataURL('image/png');
+                   
+                   // Agregar nueva página para el gráfico
+                   pdf.addPage();
+                   
+                   // Título del gráfico
+                   pdf.setFontSize(16);
+                   pdf.setTextColor(40, 167, 69);
+                   pdf.text('GRAFICO: CONSUMO VS PRODUCCION SOLAR', 105, 20, { align: 'center' });
+                   
+                   // Agregar la imagen al PDF
+                   pdf.addImage(imgData, 'PNG', 15, 30, 180, 90);
+                   
+                   // Descripción del gráfico
+                   pdf.setFontSize(10);
+                   pdf.setTextColor(51, 51, 51);
+                   pdf.text('El grafico muestra la comparacion mensual entre el consumo energetico', 20, 135);
+                   pdf.text('y la produccion solar estimada del sistema fotovoltaico propuesto.', 20, 142);
+                   pdf.text('Las barras rojas representan el consumo mensual (kWh).', 20, 149);
+                   pdf.text('Las barras verdes representan la produccion solar mensual (kWh).', 20, 156);
+                   pdf.text('Los numeros sobre las barras verdes indican las HSP mensuales.', 20, 163);
+                   
+                   // Análisis del gráfico
+                   pdf.setFontSize(12);
+                   pdf.setTextColor(40, 167, 69);
+                   pdf.text('ANALISIS DEL BALANCE ENERGETICO:', 20, 180);
+                   
+                   pdf.setFontSize(9);
+                   pdf.setTextColor(51, 51, 51);
+                   const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+                   
+                   for (let i = 0; i < 12; i++) {
+                       const consumption = Object.values(consumptionData)[i] || 0;
+                       const production = systemConfig.monthlyProduction[i];
+                       const balance = production - consumption;
+                       const status = balance >= 0 ? 'Excedente' : 'Deficit';
+                       
+                       const xPos = i < 6 ? 25 : 110;
+                       const yPos = i < 6 ? 190 + (i * 7) : 190 + ((i-6) * 7);
+                       
+                       if (balance >= 0) {
+                           pdf.setTextColor(0, 128, 0); // Verde para excedente
+                       } else {
+                           pdf.setTextColor(255, 0, 0); // Rojo para déficit
+                       }
+                       
+                       pdf.text(`${months[i]}: ${status} ${Math.abs(balance).toFixed(1)} kWh`, xPos, yPos);
+                   }
+                   
+                   // Limpiar
+                   URL.revokeObjectURL(url);
+                   
+                   // Continuar con el resto del contenido
+                   callback();
+               };
+               
+               img.onerror = function() {
+                   console.log('Error al convertir SVG, continuando sin gráfico...');
+                   URL.revokeObjectURL(url);
+                   callback();
+               };
+               
+               img.src = url;
+               
+           } catch (error) {
+               console.error('Error al convertir gráfico:', error);
+               callback();
+           }
+       }
+
+       function finalizePDFContent(pdf, totalAnnualProduction) {
+           try {
+               // Agregar nueva página para datos detallados
+               pdf.addPage();
+               
+               // Título de la página de detalles
+               pdf.setFontSize(16);
+               pdf.setTextColor(40, 167, 69);
+               pdf.text('PRODUCCION MENSUAL DETALLADA', 105, 20, { align: 'center' });
+               
+               // Tabla de producción mensual
+               const months = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+               
+               // Encabezados de tabla
+               pdf.setFontSize(10);
+               pdf.setTextColor(51, 51, 51);
+               pdf.text('MES', 25, 40);
+               pdf.text('HSP (h/dia)', 70, 40);
+               pdf.text('PRODUCCION (kWh)', 120, 40);
+               pdf.text('CONSUMO (kWh)', 165, 40);
+               
+               // Línea debajo de encabezados
+               pdf.line(20, 42, 190, 42);
+               
+               // Datos de la tabla
+               pdf.setFontSize(9);
+               for (let i = 0; i < 12; i++) {
+                   const y = 50 + (i * 8);
+                   const consumption = Object.values(consumptionData)[i] || 0;
+                   const production = systemConfig.monthlyProduction[i];
+                   const hsp = solarData.monthly[i];
+                   
+                   pdf.text(months[i], 25, y);
+                   pdf.text(hsp.toString(), 75, y);
+                   pdf.text(production.toFixed(2), 130, y);
+                   pdf.text(consumption.toFixed(2), 170, y);
+               }
+               
+               // Línea final de tabla
+               pdf.line(20, 146, 190, 146);
+               
+               // Totales
+               pdf.setFontSize(10);
+               pdf.setTextColor(40, 167, 69);
+               pdf.text('TOTALES ANUALES:', 25, 160);
+               pdf.setTextColor(51, 51, 51);
+               pdf.text(`Produccion total: ${totalAnnualProduction.toFixed(2)} kWh`, 25, 170);
+               pdf.text(`Consumo total: ${totalConsumption.toFixed(2)} kWh`, 25, 177);
+               
+               const balanceAnual = totalAnnualProduction - totalConsumption;
+               if (balanceAnual >= 0) {
+                   pdf.setTextColor(0, 128, 0);
+                   pdf.text(`Balance anual: Excedente de ${balanceAnual.toFixed(2)} kWh`, 25, 184);
+               } else {
+                   pdf.setTextColor(255, 0, 0);
+                   pdf.text(`Balance anual: Deficit de ${Math.abs(balanceAnual).toFixed(2)} kWh`, 25, 184);
+               }
+               
+               // Recomendaciones
+               pdf.setFontSize(12);
+               pdf.setTextColor(40, 167, 69);
+               pdf.text('RECOMENDACIONES:', 25, 200);
+               
+               pdf.setFontSize(9);
+               pdf.setTextColor(51, 51, 51);
+               pdf.text('1. Instalar paneles con orientacion sur y inclinacion de 20-30 grados.', 25, 210);
+               pdf.text('2. Considerar un sistema de monitoreo para optimizar el rendimiento.', 25, 217);
+               pdf.text('3. Evaluar la posibilidad de almacenamiento en baterias.', 25, 224);
+               pdf.text('4. Realizar mantenimiento preventivo cada 6 meses.', 25, 231);
+               
+               // Disclaimer final
+               pdf.setFontSize(8);
+               pdf.setTextColor(100, 100, 100);
+               pdf.text('IMPORTANTE: Esta es una estimacion inicial basada en datos promedio de HSP.', 105, 260, { align: 'center' });
+               pdf.text('Para instalacion real, consulte con un experto certificado en energia solar', 105, 267, { align: 'center' });
+               pdf.text('que pueda realizar un estudio detallado considerando las condiciones especificas', 105, 274, { align: 'center' });
+               pdf.text('de su ubicacion, sombreado, orientacion del techo y normativas locales.', 105, 281, { align: 'center' });
+               
+               // Guardar el PDF
+               const fileName = `Reporte_Sistema_Fotovoltaico_${new Date().toISOString().slice(0,10)}.pdf`;
+               pdf.save(fileName);
+               
+               showAlert('PDF con gráfico y metodología generado exitosamente!', 'success');
+               
+           } catch (error) {
+               console.error('Error al finalizar PDF:', error);
+               showAlert(`Error al finalizar PDF: ${error.message}`, 'danger');
+           }
+       }
+
+       function updateProgress(percent) {
+           document.getElementById('progressBar').style.width = percent + '%';
+       }
+
+       // Auto-hide warning after 8 seconds
+       setTimeout(() => {
+           const warning = document.getElementById('warningAlert');
+           if (warning) {
+               warning.style.transition = 'opacity 0.5s ease-out';
+               warning.style.opacity = '0';
+               setTimeout(() => warning.style.display = 'none', 500);
+           }
+       }, 8000);
+
+       // Initialize
+       updateProgress(10);
+   </script>
+</body>
+</html>
